@@ -15,7 +15,10 @@ async function inject(tabId) {
     console.debug("[Visual Diff] insertCSS:", error.message);
   }
 
-  await chrome.scripting.executeScript({ target: { tabId, allFrames: false }, files: ["content.js"] });
+  await chrome.scripting.executeScript({
+    target: { tabId, allFrames: false },
+    files: ["print-report.js", "content.js"],
+  });
 }
 
 async function setBadge(tabId, active) {
