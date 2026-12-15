@@ -11,8 +11,8 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Botão **Imprimir relatório**, que gera uma página formatada para A4 com o
   contexto da sessão, o resumo das alterações, o antes/depois por elemento e
   as notas, pronta para imprimir, salvar em PDF ou enviar por email.
-- Testes unitários do gerador do relatório imprimível e CI no GitHub Actions
-  com checagem de sintaxe, validação do `manifest.json` e testes.
+- Testes unitários do gerador do relatório imprimível, executáveis com
+  `node --test`, sem dependências.
 
 ## [1.0.0]
 
