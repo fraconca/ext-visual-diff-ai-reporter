@@ -32,6 +32,7 @@
     rotate: (s = 9) => svg('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>', s),
     plus: (s = 9) => svg('<path d="M5 12h14"/><path d="M12 5v14"/>', s),
     arrowDown: (s = 10) => svg('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>', s),
+    printer: (s = 10) => svg('<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>', s),
     arrowRight: (s = 8) => svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', s),
     cornerDownLeft: (s = 7) => svg('<path d="m9 10-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>', s),
   };
@@ -446,7 +447,10 @@
       </div>
       <div class="vd-foot">
         <div class="vd-foot-meta"><span><i></i> <b data-foot-host>local</b></span><span class="vd-foot-sec">${ICONS.lock(7)} local session</span></div>
-        <button type="button" class="vd-btn vd-btn-lime vd-export" data-act="export">${ICONS.fileCode(12)}<span>Exportar relatório (.md)</span><span class="vd-export-arrow">${ICONS.arrowDown(10)}</span></button>
+        <div class="vd-foot-actions">
+          <button type="button" class="vd-btn vd-btn-ghost vd-print" data-act="print" title="Relatório formatado para impressão, PDF e email">${ICONS.printer(11)}<span>Imprimir relatório</span></button>
+          <button type="button" class="vd-btn vd-btn-lime vd-export" data-act="export">${ICONS.fileCode(12)}<span>Exportar (.md)</span><span class="vd-export-arrow">${ICONS.arrowDown(10)}</span></button>
+        </div>
       </div>
       <div class="vd-toast" data-toast aria-live="polite"></div>
     `;
@@ -835,6 +839,49 @@
     }
   }
 
+  function printReport() {
+    const builder = globalThis.VisualDiffPrintReport?.buildPrintReportHtml;
+    if (typeof builder !== "function") {
+      toast("Relatório imprimível indisponível nesta sessão");
+      return;
+    }
+    const html = builder({
+      version: VERSION,
+      title: location.title || "Página sem título",
+      url: location.href,
+      viewport: `${window.innerWidth} × ${window.innerHeight} px`,
+      generatedAt: new Date().toLocaleString("pt-BR"),
+      changes: state.changes,
+      notes: state.notes,
+    });
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    const printWindow = window.open(url, "_blank");
+    if (!printWindow) {
+      URL.revokeObjectURL(url);
+      toast("Permita pop-ups neste site para imprimir o relatório");
+      return;
+    }
+    let printed = false;
+    const printOnce = () => {
+      if (printed) return;
+      printed = true;
+      try {
+        printWindow.focus();
+        printWindow.print();
+      } catch {
+        toast("Relatório aberto em nova aba, use Ctrl+P para imprimir");
+      }
+    };
+    try {
+      printWindow.addEventListener("load", () => setTimeout(printOnce, 150), { once: true });
+    } catch {
+      // The fallback timer below still tries to open the print dialog.
+    }
+    setTimeout(printOnce, 700);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    toast("Relatório imprimível aberto");
+  }
+
   /* ------------------------------- interactions ------------------------------ */
 
   function select(element) {
@@ -878,6 +925,7 @@
       const action = event.target.closest("[data-act]")?.dataset.act;
       if (action === "close") setActive(false);
       if (action === "export") downloadReport();
+      if (action === "print") printReport();
       if (action === "reset") resetSession();
       if (action === "add-note") addNote();
       if (action === "copy-selector" && state.selected) {

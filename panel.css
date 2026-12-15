@@ -1070,10 +1070,23 @@ select.vd-input {
   transform: translateY(1px);
 }
 
-.vd-export {
-  width: 100%;
+.vd-foot-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.vd-print {
+  flex: 1;
   height: 36px;
   font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.vd-export {
+  flex: 1;
+  height: 36px;
+  font-size: 10.5px;
+  white-space: nowrap;
 }
 
 /* toast */
