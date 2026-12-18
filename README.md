@@ -31,7 +31,9 @@ Não há build, servidor, conta ou analytics: é JS/HTML/CSS puro, executado 100
 8. Gera um **relatório imprimível** formatado para A4, com contexto da sessão, resumo,
    antes/depois por elemento e notas, pronto para imprimir, salvar em PDF ou enviar
    por email para a equipe de produto.
-9. Deixa **desfazer** mudanças individualmente ou **restaurar toda a página** ao estado original.
+9. Exporta o mesmo relatório em **JSON** estruturado (`visual-edits-report.json`),
+   com schema versionado, para scripts, pipelines e agentes que preferem dados a texto.
+10. Deixa **desfazer** mudanças individualmente ou **restaurar toda a página** ao estado original.
 
 A interface do painel vive em um **Shadow DOM fechado**, então o CSS do site hospedeiro nunca
 vaza para a UI (e vice-versa). A extensão ignora seus próprios cliques/hover e bloqueia a
@@ -52,9 +54,10 @@ navegação da página enquanto o modo de inspeção está ativo.
 7. Revise a aba **Changes**, desfaça o que não quiser (undo individual) ou **restaure a página**.
 8. Clique em **Exportar (.md)** para o agente de IA. O arquivo é salvo na pasta de
    downloads padrão.
-9. Ou clique em **Imprimir relatório** para abrir a versão formatada para A4 e imprimir,
+9. Ou clique em **Imprimir** para abrir a versão formatada para A4 e imprimir,
    salvar em PDF ou anexar a um email de documentação das alterações.
-10. Entregue o `.md` ao seu agente de IA junto do repositório do site.
+10. Ou clique em **Exportar (.json)** para baixar o relatório estruturado.
+11. Entregue o `.md` ao seu agente de IA junto do repositório do site.
 
 Para desligar: clique no **X**, pressione `Esc`, ou use o atalho novamente. Desligar remove o
 inspetor e restaura o comportamento normal da página.
@@ -190,9 +193,10 @@ O atalho pode ser alterado em `chrome://extensions/shortcuts`.
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `manifest.json` | Manifest V3, permissões, action, comando de teclado, recursos web acessíveis. |
-| `background.js` | Service worker: alterna o inspetor na aba ativa, injeta o content script sob demanda, mantém o badge `ON` e faz o download do `.md` via `chrome.downloads`. |
+| `background.js` | Service worker: alterna o inspetor na aba ativa, injeta o content script sob demanda, mantém o badge `ON` e faz o download do `.md` e do `.json` via `chrome.downloads`. |
 | `content.js` | Núcleo: inspetor (pointermove/click em captura), painel em Shadow DOM fechado, snapshot, engine de diff, source map de CSS, notas, undo/reset, geração e exportação do Markdown e abertura do relatório imprimível. |
 | `print-report.js` | Gerador puro do relatório imprimível em HTML A4, sem acesso ao DOM, testável em Node. |
+| `json-report.js` | Gerador puro do relatório JSON com schema versionado, sem acesso ao DOM, testável em Node. |
 | `editor.css` | Estilos dos overlays de hover/seleção e do cursor de edição, injetados sem afetar o layout do site. |
 | `panel.css` | Reset + UI do painel, carregado apenas dentro do ShadowRoot. |
 | `icons/` | `icon16.png`, `icon48.png`, `icon128.png` da action. |
@@ -217,7 +221,7 @@ O atalho pode ser alterado em `chrome://extensions/shortcuts`.
 | Permissão | Uso |
 | --- | --- |
 | `activeTab` | Acessar a aba apenas quando você ativa a extensão (sem acesso permanente a todos os sites). |
-| `scripting` | Injetar `editor.css`, `print-report.js` e `content.js` na aba ativa sob demanda. |
+| `scripting` | Injetar `editor.css`, `print-report.js`, `json-report.js` e `content.js` na aba ativa sob demanda. |
 | `downloads` | Salvar o relatório `.md` de forma confiável via `chrome.downloads`. |
 
 Não há `host_permissions` amplas, `storage` remoto, `cookies` ou qualquer request de rede.
@@ -274,6 +278,7 @@ Não há `host_permissions` amplas, `storage` remoto, `cookies` ou qualquer requ
 ├── background.js
 ├── content.js
 ├── print-report.js
+├── json-report.js
 ├── editor.css
 ├── panel.css
 ├── icons/
@@ -281,7 +286,8 @@ Não há `host_permissions` amplas, `storage` remoto, `cookies` ou qualquer requ
 │   ├── icon48.png
 │   └── icon128.png
 ├── tests/
-│   └── print-report.test.mjs
+│   ├── print-report.test.mjs
+│   └── json-report.test.mjs
 ├── CHANGELOG.md
 └── README.md
 ```

@@ -17,7 +17,7 @@ async function inject(tabId) {
 
   await chrome.scripting.executeScript({
     target: { tabId, allFrames: false },
-    files: ["print-report.js", "content.js"],
+    files: ["print-report.js", "json-report.js", "content.js"],
   });
 }
 
@@ -81,7 +81,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return true;
     }
     const filename = sanitizeFilename(message.filename) || "visual-edits-report.md";
-    const url = "data:text/markdown;charset=utf-8," + encodeURIComponent(String(message.content ?? ""));
+    const mimeType = ["text/markdown", "application/json"].includes(message.mimeType)
+      ? message.mimeType
+      : "text/markdown";
+    const url = `data:${mimeType};charset=utf-8,` + encodeURIComponent(String(message.content ?? ""));
     chrome.downloads
       .download({ url, filename, saveAs: false, conflictAction: "uniquify" })
       .then((id) => sendResponse({ ok: typeof id === "number", id }))

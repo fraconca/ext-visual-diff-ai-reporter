@@ -448,7 +448,8 @@
       <div class="vd-foot">
         <div class="vd-foot-meta"><span><i></i> <b data-foot-host>local</b></span><span class="vd-foot-sec">${ICONS.lock(7)} local session</span></div>
         <div class="vd-foot-actions">
-          <button type="button" class="vd-btn vd-btn-ghost vd-print" data-act="print" title="Relatório formatado para impressão, PDF e email">${ICONS.printer(11)}<span>Imprimir relatório</span></button>
+          <button type="button" class="vd-btn vd-btn-ghost vd-print" data-act="print" title="Relatório formatado para impressão, PDF e email">${ICONS.printer(11)}<span>Imprimir</span></button>
+          <button type="button" class="vd-btn vd-btn-ghost vd-export-json" data-act="export-json" title="Relatório estruturado em JSON, para scripts e agentes">${ICONS.fileCode(11)}<span>Exportar (.json)</span></button>
           <button type="button" class="vd-btn vd-btn-lime vd-export" data-act="export">${ICONS.fileCode(12)}<span>Exportar (.md)</span><span class="vd-export-arrow">${ICONS.arrowDown(10)}</span></button>
         </div>
       </div>
@@ -799,11 +800,11 @@
     return lines.join("\n");
   }
 
-  function fallbackDownload(markdown) {
-    const url = "data:text/markdown;charset=utf-8," + encodeURIComponent(markdown);
+  function fallbackDownload(content, filename = "visual-edits-report.md", mimeType = "text/markdown") {
+    const url = `data:${mimeType};charset=utf-8,` + encodeURIComponent(content);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "visual-edits-report.md";
+    anchor.download = filename;
     anchor.rel = "noopener";
     anchor.style.display = "none";
     exporting = true;
@@ -815,28 +816,49 @@
     }, 0);
   }
 
-  function downloadReport() {
-    const markdown = buildMarkdown();
-    const done = () => toast("Relatório .md exportado");
+  function downloadFile(content, filename, mimeType, doneMessage) {
+    const done = () => toast(doneMessage);
     try {
       chrome.runtime
-        .sendMessage({ type: "VD_DOWNLOAD", filename: "visual-edits-report.md", content: markdown })
+        .sendMessage({ type: "VD_DOWNLOAD", filename, content, mimeType })
         .then((response) => {
           if (response && response.ok) {
             done();
             return;
           }
-          fallbackDownload(markdown);
+          fallbackDownload(content, filename, mimeType);
           done();
         })
         .catch(() => {
-          fallbackDownload(markdown);
+          fallbackDownload(content, filename, mimeType);
           done();
         });
     } catch {
-      fallbackDownload(markdown);
+      fallbackDownload(content, filename, mimeType);
       done();
     }
+  }
+
+  function downloadReport() {
+    downloadFile(buildMarkdown(), "visual-edits-report.md", "text/markdown", "Relatório .md exportado");
+  }
+
+  function downloadJsonReport() {
+    const builder = globalThis.VisualDiffJsonReport?.buildJsonReportText;
+    if (typeof builder !== "function") {
+      toast("Exportação JSON indisponível nesta sessão");
+      return;
+    }
+    const json = builder({
+      version: VERSION,
+      title: location.title || "Página sem título",
+      url: location.href,
+      viewport: `${window.innerWidth} × ${window.innerHeight} px`,
+      generatedAt: new Date().toISOString(),
+      changes: state.changes,
+      notes: state.notes,
+    });
+    downloadFile(json, "visual-edits-report.json", "application/json", "Relatório .json exportado");
   }
 
   function printReport() {
@@ -925,6 +947,7 @@
       const action = event.target.closest("[data-act]")?.dataset.act;
       if (action === "close") setActive(false);
       if (action === "export") downloadReport();
+      if (action === "export-json") downloadJsonReport();
       if (action === "print") printReport();
       if (action === "reset") resetSession();
       if (action === "add-note") addNote();

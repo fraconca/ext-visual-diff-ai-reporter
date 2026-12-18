@@ -8,6 +8,10 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Botão **Exportar (.json)**, que baixa o relatório estruturado em JSON com
+  schema versionado (`schemaVersion`), contexto da sessão, resumo, alterações
+  agrupadas por elemento com antes/depois e origem do estilo, notas vinculadas
+  e notas sem alteração associada, para consumo por scripts e agentes.
 - Botão **Imprimir relatório**, que gera uma página formatada para A4 com o
   contexto da sessão, o resumo das alterações, o antes/depois por elemento e
   as notas, pronta para imprimir, salvar em PDF ou enviar por email.

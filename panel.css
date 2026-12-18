@@ -1082,6 +1082,13 @@ select.vd-input {
   white-space: nowrap;
 }
 
+.vd-export-json {
+  flex: 1;
+  height: 36px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
 .vd-export {
   flex: 1;
   height: 36px;
