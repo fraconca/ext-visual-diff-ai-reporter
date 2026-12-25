@@ -8,6 +8,18 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Testes unitários do gerador do relatório Markdown, executáveis com
+  `node --test`, sem dependências.
+
+### Alterado
+
+- O gerador do relatório `.md` saiu do `content.js` para o módulo puro
+  `markdown-report.js`, no mesmo padrão do imprimível e do JSON. De quebra,
+  o `.md` agora inclui todas as notas de cada elemento e as notas sem
+  alteração associada, que antes se perdiam na exportação (o JSON já as
+  mantinha), e valores com `|` ou quebra de linha não quebram mais as
+  tabelas do relatório.
+
 - Botão **Exportar (.json)**, que baixa o relatório estruturado em JSON com
   schema versionado (`schemaVersion`), contexto da sessão, resumo, alterações
   agrupadas por elemento com antes/depois e origem do estilo, notas vinculadas
