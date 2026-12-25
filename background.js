@@ -17,7 +17,7 @@ async function inject(tabId) {
 
   await chrome.scripting.executeScript({
     target: { tabId, allFrames: false },
-    files: ["print-report.js", "json-report.js", "content.js"],
+    files: ["print-report.js", "json-report.js", "markdown-report.js", "content.js"],
   });
 }
 

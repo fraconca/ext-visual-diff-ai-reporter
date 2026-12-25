@@ -708,98 +708,6 @@
     }
   }
 
-  /* -------------------------------- markdown -------------------------------- */
-
-  function buildMarkdown() {
-    const groups = new Map();
-    state.changes.forEach((change) => {
-      if (!groups.has(change.selector)) groups.set(change.selector, []);
-      groups.get(change.selector).push(change);
-    });
-    const viewport = `${window.innerWidth} × ${window.innerHeight}`;
-    const lines = [
-      "# Visual Edits Report",
-      "",
-      "> Gerado por **Visual Diff AI Reporter** · Chrome Manifest V3  ",
-      "> Relatório técnico de before/after para consumo direto por agentes de código.",
-      "",
-      "## 1. Contexto da sessão",
-      "",
-      "| Campo | Valor |",
-      "| --- | --- |",
-      `| URL | \`${location.href}\` |`,
-      `| Title | ${location.title || "—"} |`,
-      `| Viewport | \`${viewport} px\` |`,
-      `| Alterações | \`${state.changes.length}\` |`,
-      `| Notas | \`${state.notes.length}\` |`,
-      `| Capturado em | \`${new Date().toLocaleString("pt-BR")}\` |`,
-      "",
-      "## 2. Resumo das alterações",
-      "",
-      "| # | Elemento | Propriedade | Antes | Depois |",
-      "| --- | --- | --- | --- | --- |",
-      ...state.changes.map((change, index) => `| ${index + 1} | \`${change.tag}.${change.classes.split(" ").join(".")}\` | \`${change.property}\` | \`${String(change.oldValue).replace(/\|/g, "\\|")}\` | \`${String(change.newValue).replace(/\|/g, "\\|")}\` |`),
-      "",
-      "## 3. Alterações por elemento",
-      "",
-    ];
-
-    if (!groups.size) lines.push("_Nenhuma alteração registrada nesta sessão._", "");
-
-    let groupIndex = 0;
-    groups.forEach((group, selector) => {
-      groupIndex += 1;
-      const first = group[0];
-      const note = state.notes.find((entry) => entry.selector === selector);
-      lines.push(
-        `### 3.${groupIndex} \`${first.tag}${first.classes ? `.${first.classes.split(" ").join(".")}` : ""}\``,
-        "",
-        `**Elemento / Seletor**`,
-        "",
-        `\`${selector}\``,
-        "",
-        "**Estrutura HTML renderizada**",
-        "",
-        "```html",
-        first.html || "<element></element>",
-        "```",
-        "",
-        "**Origem do estilo**",
-        "",
-        first.source.kind === "inline"
-          ? `Estilo inline em \`${first.source.file}\` → \`${first.source.selector}\``
-          : `\`${first.source.file}${first.source.line ? `:${first.source.line}` : ""}\` → seletor \`${first.source.selector}\``,
-        "",
-        "**Alterações solicitadas (diff)**",
-        "",
-        "| # | Propriedade | Antes | Depois |",
-        "| --- | --- | --- | --- |",
-        ...group.map(
-          (change, index) =>
-            `| ${index + 1} | \`${change.property}\` | \`${String(change.oldValue).replace(/\|/g, "\\|")}\` | \`${String(change.newValue).replace(/\|/g, "\\|")}\` |`,
-        ),
-        "",
-        "**Instrução adicional**",
-        "",
-        note ? `> ${note.text}` : "> —",
-        "",
-        "---",
-        "",
-      );
-    });
-
-    lines.push(
-      "## 4. Instruções para o agente",
-      "",
-      "1. Localize cada seletor no código-fonte e altere **somente** as propriedades listadas.",
-      "2. Preserve classes, estrutura do DOM e a media query de origem.",
-      "3. Em alterações `innerText`, use o valor marcado como **Depois** como conteúdo final.",
-      "",
-      `_Visual Diff AI Reporter · ${state.changes.length} alteração(ões) · gerado localmente._`,
-    );
-    return lines.join("\n");
-  }
-
   function fallbackDownload(content, filename = "visual-edits-report.md", mimeType = "text/markdown") {
     const url = `data:${mimeType};charset=utf-8,` + encodeURIComponent(content);
     const anchor = document.createElement("a");
@@ -840,7 +748,20 @@
   }
 
   function downloadReport() {
-    downloadFile(buildMarkdown(), "visual-edits-report.md", "text/markdown", "Relatório .md exportado");
+    const builder = globalThis.VisualDiffMarkdownReport?.buildMarkdownReport;
+    if (typeof builder !== "function") {
+      toast("Exportação Markdown indisponível nesta sessão");
+      return;
+    }
+    const markdown = builder({
+      title: location.title,
+      url: location.href,
+      viewport: `${window.innerWidth} × ${window.innerHeight} px`,
+      generatedAt: new Date().toLocaleString("pt-BR"),
+      changes: state.changes,
+      notes: state.notes,
+    });
+    downloadFile(markdown, "visual-edits-report.md", "text/markdown", "Relatório .md exportado");
   }
 
   function downloadJsonReport() {
