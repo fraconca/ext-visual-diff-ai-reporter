@@ -8,8 +8,21 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Testes de validação do pacote em `tests/manifest.test.mjs`, executáveis
+  com `node --test`, sem dependências: manifest MV3 e formato da versão,
+  chaves `__MSG_` presentes nos seis locales dentro dos limites do Chrome
+  (nome até 75 e descrição até 132 caracteres), arquivos referenciados e
+  injetados existentes, ícones PNG válidos, permissões no mínimo prometido
+  e comando de teclado declarado.
 - Testes unitários do gerador do relatório Markdown, executáveis com
   `node --test`, sem dependências.
+
+### Corrigido
+
+- Descrição em francês (`_locales/fr_FR`) tinha 135 caracteres, acima do
+  limite de 132 do Chrome para a descrição curta, o que pode travar a
+  publicação do pacote na Chrome Web Store. Encurtada para 113 caracteres,
+  mantendo o sentido.
 
 ### Alterado
 
