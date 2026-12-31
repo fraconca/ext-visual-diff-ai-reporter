@@ -3,7 +3,7 @@
     "message": "Visual Diff AI Reporter"
   },
   "extDescription": {
-    "message": "Modifiez visuellement n'importe quelle page, enregistrez les diffs before/after et exportez un rapport .md optimisé pour les agents IA."
+    "message": "Modifiez visuellement une page, enregistrez les diffs before/after et exportez un rapport .md pour les agents IA."
   },
   "actionTitle": {
     "message": "Visual Diff AI Reporter — activer/désactiver l'inspecteur"

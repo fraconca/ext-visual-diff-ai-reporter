@@ -288,10 +288,12 @@ Não há `host_permissions` amplas, `storage` remoto, `cookies` ou qualquer requ
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
+├── _locales/            # nome, descrição e comando em 6 idiomas
 ├── tests/
 │   ├── print-report.test.mjs
 │   ├── json-report.test.mjs
-│   └── markdown-report.test.mjs
+│   ├── markdown-report.test.mjs
+│   └── manifest.test.mjs
 ├── CHANGELOG.md
 └── README.md
 ```
